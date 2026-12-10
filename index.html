@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Screen Coach</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>♞ Chess Screen Coach <small id="eng">engine loading…</small></h1>
+  <p>Share your screen, point me at the board, and I'll color every move: <b class="g">green</b> best · <b class="y">yellow</b> ok · <b class="r">red</b> worst.</p>
+</header>
+
+<main>
+  <section class="capture">
+    <div class="steps">
+      <div class="step"><span>1</span><button id="share" class="primary">Share screen</button></div>
+      <div class="step"><span>2</span><button id="select">Select board</button></div>
+      <div class="step"><span>3</span>
+        <select id="orient" title="Which side is at the bottom of the board you're sharing?">
+          <option value="auto">Orientation: auto</option>
+          <option value="white">White at bottom</option>
+          <option value="black">Black at bottom</option>
+        </select>
+        <button id="calibrate" title="Needs the starting position on screen">Calibrate</button>
+      </div>
+      <div class="step"><span>4</span>
+        <select id="turn" title="Whose move is it?">
+          <option value="auto">Side to move: auto</option>
+          <option value="w">White to move</option>
+          <option value="b">Black to move</option>
+        </select>
+        <button id="pip" title="Float the annotated board above other windows">Pop out ⧉</button>
+      </div>
+    </div>
+
+    <div class="viewbox" id="viewbox">
+      <canvas id="frame" width="960" height="540"></canvas>
+      <canvas id="overlay" width="960" height="540"></canvas>
+      <div id="placeholder">Your shared screen shows up here.</div>
+    </div>
+    <div id="hint" class="hint">Click <b>Share screen</b> and pick the window or tab with your chess game.</div>
+  </section>
+
+  <aside class="side">
+    <div class="elo">
+      <label>Coach strength: <b id="ev">1800</b> Elo <span id="elohint"></span></label>
+      <input type="range" id="elo" min="400" max="3000" step="50" value="1800">
+      <div class="presets" id="presets">
+        <button data-elo="400">400</button><button data-elo="800">800</button><button data-elo="1200">1200</button><button data-elo="1600">1600</button><button data-elo="2000">2000</button><button data-elo="2500">2500</button><button data-elo="3000">3000</button>
+      </div>
+    </div>
+
+    <div id="status" class="status">Waiting for screen…</div>
+
+    <div class="boardwrap"><svg id="board" viewBox="0 0 80 80"></svg></div>
+
+    <div id="cards" class="cards">
+      <div class="card empty g"><b>Best</b><span>—</span></div>
+      <div class="card empty y"><b>OK</b><span>—</span></div>
+      <div class="card empty r"><b>Worst</b><span>—</span></div>
+    </div>
+    <div id="counts" class="counts"></div>
+    <div class="tiny">Click a piece on this board to color all of its moves.</div>
+    <input id="fen" type="text" readonly placeholder="detected FEN">
+  </aside>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
