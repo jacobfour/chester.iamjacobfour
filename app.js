@@ -525,6 +525,11 @@ $('board').addEventListener('click', e => {
 });
 
 /* --------------------------------------------------------- main loop */
+// A new game on screen (both sides still on their two home rows) that we read wrongly means the saved
+// calibration is for other pieces, e.g. the site's theme changed. Learn the new ones without being asked.
+const looksUnplayed = g => g.every((p, i) => !!p === ((i >> 3) < 2 || (i >> 3) > 5));
+const needsRelearn = g => orientMode() === 'auto' && looksUnplayed(g) && placementOf(g) !== START_FEN_PLACEMENT;
+
 let tickN = 0;
 function tick() {
   drawFrame();
@@ -533,7 +538,8 @@ function tick() {
     grid = readBoard();
     liveKey = keyOf(grid);
     if (liveKey === pendingKey) pendingCount++; else { pendingKey = liveKey; pendingCount = 1; }
-    if (pendingCount >= 2 && liveKey !== analyzedKey) onStable(grid);
+    if (needsRelearn(grid)) { if (pendingCount >= 3) calibrate(); }   // wait for the screen to settle
+    else if (pendingCount >= 2 && liveKey !== analyzedKey) onStable(grid);
     $('fen').value = placementOf(grid) + (unsure ? `   (${unsure} unsure squares)` : '');
   }
   drawOverlay();
@@ -636,7 +642,8 @@ $('pip').onclick = async () => {
 function testStill(canvas, box, doCalibrate) {
   const keep = [streaming, sel];
   streaming = true; sel = box; frame.width = canvas.width; frame.height = canvas.height; fctx.drawImage(canvas, 0, 0);
-  const out = doCalibrate ? (calibrate(), $('status').textContent) : placementOf(readBoard());
+  if (doCalibrate === 'watch') for (let i = 0; i < 18; i++) tick();   // run the live loop on the picture
+  const out = doCalibrate === true ? (calibrate(), $('status').textContent) : placementOf(readBoard());
   [streaming, sel] = keep;
   return out;
 }
